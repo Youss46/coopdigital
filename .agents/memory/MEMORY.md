@@ -158,3 +158,4 @@
 - [Surfaces blanches de l’interface](ui-surface-colors.md) — privilégier les panneaux blancs et bordures gris neutre; réserver les teintes aux accents et états sémantiques.
 - [Style visuel de la connexion](login-hero-effects.md) — conserver le carrousel sans particules et les champs sans pictogrammes décoratifs.
 - [Report des mises à jour PWA](pwa-update-deferral.md) — ne jamais recharger automatiquement après « me le rappeler »; recharger seulement après confirmation explicite.
+- [Overrides de sécurité bornés](security-overrides-major-bounds.md) — préférer un plancher limité à la version majeure compatible; `>=` seul peut faire basculer une dépendance vers une version majeure incompatible.
