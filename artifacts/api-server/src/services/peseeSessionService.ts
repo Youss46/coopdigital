@@ -1024,7 +1024,12 @@ async function deduireAvancesMembreDelegueDansTransaction(
       and(
         eq(avancesTable.membreId, membreId),
         inArray(avancesTable.statut, ["en_cours", "en_retard"]),
-        eq(avancesTable.deductionSource, "livraison"),
+        // Les anciennes avances sans source explicite gardent le comportement
+        // historique : elles sont déductibles sur une livraison.
+        or(
+          isNull(avancesTable.deductionSource),
+          eq(avancesTable.deductionSource, "livraison"),
+        )!,
       ),
     )
     .orderBy(avancesTable.dateOctroi)
