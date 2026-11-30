@@ -21,7 +21,7 @@ export const PERMISSIONS: Record<string, Record<string, string[]>> = {
     creer:    ["pca", "directeur", "delegue", "responsable_tracabilite"],
     importer: ["pca", "directeur", "responsable_tracabilite"],
     modifier: ["pca", "directeur", "delegue", "responsable_tracabilite"],
-    supprimer:["pca", "directeur"],
+    supprimer:["pca", "directeur", "responsable_tracabilite"],
     exporter: ["pca", "directeur", "comptable", "auditeur"],
     valider:  ["pca", "directeur", "responsable_tracabilite"],
     rejeter:  ["pca", "directeur", "responsable_tracabilite"],
