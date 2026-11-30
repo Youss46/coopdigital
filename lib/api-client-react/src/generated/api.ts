@@ -132,6 +132,7 @@ import type {
   DashboardLivraison,
   DeleteDepenseVehicule200,
   DeleteEquipement200,
+  DeleteMembreFournisseurSiSansOperations200,
   DepenseVehicule,
   DeposerAvanceExportateurBody,
   DeposerChequeRecuBody,
@@ -1320,6 +1321,78 @@ export function useGetMembreById<TData = Awaited<ReturnType<typeof getMembreById
 
 
 
+
+export const getDeleteMembreFournisseurSiSansOperationsUrl = (id: number,) => {
+
+
+
+
+  return `/api/membres/${id}`
+}
+
+/**
+ * @summary Supprimer un membre et son fournisseur uniquement sans opération liée
+ */
+export const deleteMembreFournisseurSiSansOperations = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<DeleteMembreFournisseurSiSansOperations200> => {
+
+  return customFetch<DeleteMembreFournisseurSiSansOperations200>(getDeleteMembreFournisseurSiSansOperationsUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteMembreFournisseurSiSansOperationsMutationKey = () => ['deleteMembreFournisseurSiSansOperations'] as const;
+
+export const getDeleteMembreFournisseurSiSansOperationsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMembreFournisseurSiSansOperations>>, TError,DeleteMembreFournisseurSiSansOperationsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMembreFournisseurSiSansOperations>>, TError,DeleteMembreFournisseurSiSansOperationsMutationVariables, TContext> => {
+
+const mutationKey = getDeleteMembreFournisseurSiSansOperationsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMembreFournisseurSiSansOperations>>, DeleteMembreFournisseurSiSansOperationsMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteMembreFournisseurSiSansOperations(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMembreFournisseurSiSansOperationsMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMembreFournisseurSiSansOperations>>>
+
+    export type DeleteMembreFournisseurSiSansOperationsMutationError = ErrorType<ErrorResponse>
+    export type DeleteMembreFournisseurSiSansOperationsMutationVariables = {id: number}
+
+    /** @summary Supprimer un membre et son fournisseur uniquement sans opération liée */
+export const useDeleteMembreFournisseurSiSansOperations = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMembreFournisseurSiSansOperations>>, TError,DeleteMembreFournisseurSiSansOperationsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMembreFournisseurSiSansOperations>>,
+        TError,
+        DeleteMembreFournisseurSiSansOperationsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteMembreFournisseurSiSansOperationsMutationOptions(options), queryClient);
+    }
 
 export const getUpdateMembreUrl = (id: number,) => {
 

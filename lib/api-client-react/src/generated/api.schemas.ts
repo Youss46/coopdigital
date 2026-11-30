@@ -6143,6 +6143,10 @@ export type ImportParcellesPolygonesBody = {
   fichier: Blob | File;
 };
 
+export type DeleteMembreFournisseurSiSansOperations200 = {
+  message: string;
+};
+
 export type GetAvancesParams = {
   statut?: GetAvancesStatut;
   membre_id?: number;

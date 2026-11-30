@@ -10,6 +10,7 @@ import {
   useEnregistrerLiberation,
   useGetScoringResume,
   useModifierStatutMembre,
+  useDeleteMembreFournisseurSiSansOperations,
   useListPaiements,
   getGetMembreByIdQueryKey,
   getGetMembreHistoriqueQueryKey,
@@ -28,7 +29,7 @@ import {
   Coins, Loader2, ChevronDown, ChevronUp, UserCheck, UserX, Gift,
   GraduationCap, Award, Download, Building2, User, Edit3, AlertTriangle,
   Satellite, CheckCircle2, XCircle, CreditCard, Star, ShieldCheck, BadgeCheck, ClipboardX,
-  BookOpen,
+  BookOpen, Trash2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePermission } from "@/hooks/usePermission";
@@ -563,6 +564,24 @@ export default function MembreFiche() {
     },
   });
   const peutModifier = usePermission("membres", "modifier");
+  const peutSupprimer = usePermission("membres", "supprimer");
+  const suppressionMut = useDeleteMembreFournisseurSiSansOperations({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Le membre et son profil fournisseur ont été supprimés." });
+        void qc.invalidateQueries({ queryKey: ["membres-list"] });
+        void qc.invalidateQueries({ queryKey: ["membres-demandes"] });
+        navigate("/membres");
+      },
+      onError: (error) => {
+        const erreurServeur = (error as { data?: { erreur?: string } }).data?.erreur;
+        toast({
+          title: erreurServeur ?? "Impossible de supprimer ce membre fournisseur.",
+          variant: "destructive",
+        });
+      },
+    },
+  });
   const avanceEnCours = avancesData?.avances?.find((a) => a.statut === "en_cours");
   const { utilisateur } = useAuth();
   const peutTransferer = utilisateur?.role === "pca" || utilisateur?.role === "directeur" || utilisateur?.role === "responsable_tracabilite";
@@ -692,6 +711,15 @@ export default function MembreFiche() {
     statutMut.mutate({ id, data: { statut: nouveauStatut } }, {
       onSuccess: () => toast({ title: `Membre ${nouveauStatut === "actif" ? "réactivé" : "désactivé"} avec succès` }),
     });
+  }
+
+  function handleDeleteMembreFournisseur() {
+    if (!membre) return;
+    const nomComplet = `${membre.prenoms} ${membre.nom}`.trim();
+    const confirme = window.confirm(
+      `Supprimer définitivement ${nomComplet} et son profil fournisseur ? Cette action est possible uniquement s’il n’existe aucune opération liée. Si des opérations sont liées, la suppression sera refusée et l’historique restera intact.`,
+    );
+    if (confirme) suppressionMut.mutate({ id });
   }
 
   if (!match) return null;
@@ -835,6 +863,19 @@ export default function MembreFiche() {
                 <UserCheck className="w-3 h-3" />
               )}
               {membre.statut === "actif" ? "Désactiver" : "Réactiver"}
+            </button>
+          )}
+          {peutSupprimer && mx?.typeFournisseur === "membre" && (
+            <button
+              onClick={handleDeleteMembreFournisseur}
+              disabled={suppressionMut.isPending}
+              data-testid={`button-delete-member-${id}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 transition-colors disabled:opacity-50"
+            >
+              {suppressionMut.isPending
+                ? <Loader2 className="w-3 h-3 animate-spin" />
+                : <Trash2 className="w-3 h-3" />}
+              Supprimer définitivement
             </button>
           )}
           {soldeCredit > 0 && (

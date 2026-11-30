@@ -22,6 +22,7 @@ import {
   getMembreCertifications,
 } from "../controllers/membresController";
 import { membresImportUpload, previewMembresImport, importMembres } from "../controllers/membresImportController.js";
+import { supprimerMembreFournisseurSansOperations } from "../controllers/membreFournisseurDeletionController";
 
 const router: IRouter = Router();
 
@@ -41,6 +42,16 @@ router.get("/membres/:id/certifications", checkPermission("membres", "lire"), ge
 router.get("/membres/:id/carte-pdf", checkPermission("membres", "lire"),     getMembreCartePdf);
 router.patch("/membres/:id/carte-statut", checkPermission("membres", "modifier"), updateCarteStatut);
 router.get("/membres/:id",           checkPermission("membres", "lire"),     getMembreById);
+router.delete(
+  "/membres/:id",
+  checkPermission("membres", "supprimer"),
+  auditMiddleware("membres", "DELETE", {
+    entiteIdParam: "id",
+    entiteType: "membre_fournisseur",
+    getDescription: () => "Suppression conditionnelle d’un membre et de son profil fournisseur",
+  }),
+  supprimerMembreFournisseurSansOperations,
+);
 router.post("/membres/:id/valider",  checkPermission("membres", "valider"),  auditMiddleware("membres", "UPDATE", { entiteIdParam: "id", entiteType: "membre" }), validerMembre);
 router.post("/membres/:id/rejeter",  checkPermission("membres", "rejeter"),  auditMiddleware("membres", "UPDATE", { entiteIdParam: "id", entiteType: "membre" }), rejeterMembre);
 router.patch("/membres/:id/statut",  checkPermission("membres", "modifier"), auditMiddleware("membres", "UPDATE", { entiteIdParam: "id", entiteType: "membre" }), modifierStatutMembre);

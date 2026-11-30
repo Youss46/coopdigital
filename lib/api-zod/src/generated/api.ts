@@ -283,6 +283,18 @@ export const GetMembreByIdResponse = zod.object({
 
 
 /**
+ * @summary Supprimer un membre et son fournisseur uniquement sans opération liée
+ */
+export const DeleteMembreFournisseurSiSansOperationsParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteMembreFournisseurSiSansOperationsResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary Modifier un membre
  */
 export const UpdateMembreParams = zod.object({
