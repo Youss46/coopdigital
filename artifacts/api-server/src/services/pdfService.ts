@@ -5374,7 +5374,12 @@ export async function generateBordereauAchatSession(
     session.numeroPesee,
     Number(String(session.numeroSession).slice(4, 8)),
   ) ?? session.numeroSession;
-  await drawHeader(doc, cooperativeId, { titre_document: "BORDEREAU D'ACHAT", reference: referencePesee });
+  await drawHeader(doc, cooperativeId, {
+    titre_document: "BORDEREAU D'ACHAT",
+    reference: referencePesee,
+    reference_font_size: 12.5,
+    reference_bold: true,
+  });
 
   // Bandeau Campagne / Date
   let y = doc.y + 4;

@@ -137,6 +137,10 @@ export interface DrawHeaderOptions {
   titre_document?: string;
   /** Référence sous le titre, ex: "MBR-0042" */
   reference?: string;
+  /** Taille de la référence, en points (défaut: 7.5) */
+  reference_font_size?: number;
+  /** Mettre la référence en gras (défaut: false) */
+  reference_bold?: boolean;
   /** Afficher le numéro d'agrément (défaut: true) */
   show_agrement?: boolean;
   /** Position Y où positionner le curseur après l'en-tête (défaut: 98) */
@@ -160,6 +164,10 @@ export async function drawHeader(
   const contentWidth = pageWidth - marginLeft - marginRight;
   const hasTitre     = Boolean(options.titre_document);
   const titreBoxW    = 123;
+  const referenceFontSize = options.reference_font_size ?? 7.5;
+  const titreBoxH = options.reference
+    ? Math.max(40, referenceFontSize + 36)
+    : 40;
 
   // ── Barre colorée en haut (4px) ─────────────────────────────────────────────
   doc.save().rect(0, 0, pageWidth, 4).fill(couleur).restore();
@@ -295,7 +303,7 @@ export async function drawHeader(
     const titreX = pageWidth - marginRight - titreBoxW + 8;
     const titreY = 12;
 
-    doc.save().rect(titreX - 8, titreY - 4, titreBoxW, 40).fill(couleur).restore();
+    doc.save().rect(titreX - 8, titreY - 4, titreBoxW, titreBoxH).fill(couleur).restore();
 
     doc
       .font("Helvetica-Bold")
@@ -309,8 +317,8 @@ export async function drawHeader(
 
     if (options.reference) {
       doc
-        .font("Helvetica")
-        .fontSize(7.5)
+        .font(options.reference_bold ? "Helvetica-Bold" : "Helvetica")
+        .fontSize(referenceFontSize)
         .fillColor("#ffffff")
         .text(options.reference, titreX - 8, titreY + 22, {
           width: titreBoxW,

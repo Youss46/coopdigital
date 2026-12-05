@@ -81,6 +81,38 @@ describe("en-tête PDF avec informations longues", () => {
       expect(x + options.width).toBeLessThanOrEqual(titleBoxLeft);
     }
   });
+
+  it("permet d'afficher une référence plus grande et en gras", async () => {
+    const doc = new PDFDocument({ size: "A4", margin: 50, bufferPages: true });
+    const textSpy = vi.spyOn(doc, "text");
+    const fontSpy = vi.spyOn(doc, "font");
+    const fontSizeSpy = vi.spyOn(doc, "fontSize");
+    const reference = "PES-S-2026-00037";
+
+    await drawHeader(doc, COOPERATIVE_ID, {
+      titre_document: "BORDEREAU D'ACHAT",
+      reference,
+      reference_font_size: 12.5,
+      reference_bold: true,
+    });
+    const pdf = await finishPdf(doc);
+
+    const referenceCallIndex = textSpy.mock.calls.findIndex(([text]) => text === reference);
+    expect(referenceCallIndex).toBeGreaterThanOrEqual(0);
+    const referenceCallOrder = textSpy.mock.invocationCallOrder[referenceCallIndex]!;
+    const fontCallIndex = fontSpy.mock.invocationCallOrder.reduce(
+      (last, order, index) => order < referenceCallOrder ? index : last,
+      -1,
+    );
+    const fontSizeCallIndex = fontSizeSpy.mock.invocationCallOrder.reduce(
+      (last, order, index) => order < referenceCallOrder ? index : last,
+      -1,
+    );
+
+    expect(fontSpy.mock.calls[fontCallIndex]?.[0]).toBe("Helvetica-Bold");
+    expect(fontSizeSpy.mock.calls[fontSizeCallIndex]?.[0]).toBe(12.5);
+    expect(pdf.slice(0, 4).toString()).toBe("%PDF");
+  });
 });
 
 function hasTextWidth(value: unknown): value is { width: number } {
